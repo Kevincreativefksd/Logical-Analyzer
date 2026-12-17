@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantiq Multi-Agent Analyzer — التحليل المنطقي والأصولي للنصوص التراثية</title>
+
+  <!-- Google Fonts: Inter (UI), Amiri & Noto Naskh Arabic (Turats RTL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">م</div>
+        <div>
+          <h1 class="app-title">
+            Mantiq Multi-Agent Analyzer
+            <span class="app-title-ar" dir="rtl" lang="ar">التحليل المنطقي والأصولي والنحوي للنصوص التراثية</span>
+          </h1>
+          <p class="app-subtitle">
+            Sistem Orkestrasi 7 Agen AI (termasuk Verifikator Kaidah) untuk Bedah Tasawwurat, Qadiyyah, Tanaqud, Qiyas, Mantuq-Mafhum, dan I'rab Nahwu Kitab Kuning
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn btn-outline-light" type="button" title="Ubah Tema Tampilan">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Mode Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Global Notification Banner -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+    <!-- Section 1: Konfigurasi API Key -->
+    <section class="card api-card" aria-labelledby="apiSectionTitle">
+      <div class="card-header-row">
+        <div>
+          <h2 id="apiSectionTitle" class="section-title">1. Konfigurasi Google Gemini API</h2>
+          <p class="section-desc">API Key disimpan secara lokal di browser Anda (<code>localStorage</code>) dan tidak dikirim ke server pihak ketiga.</p>
+        </div>
+        <span id="apiSavedBadge" class="badge badge-neutral">Belum tersimpan</span>
+      </div>
+
+      <div class="api-input-row">
+        <div class="input-with-toggle">
+          <input
+            type="password"
+            id="apiKeyInput"
+            class="form-input"
+            placeholder="Masukkan Google Gemini API Key (AIzaSy...)"
+            autocomplete="off"
+          />
+          <button id="toggleApiVisibilityBtn" class="btn btn-ghost" type="button" title="Tampilkan / Sembunyikan API Key">
+            Tampilkan
+          </button>
+        </div>
+        <button id="clearApiBtn" class="btn btn-secondary" type="button" title="Hapus API Key dari browser">
+          Hapus Key
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 2: Input Ibarat Kitab Kuning -->
+    <section class="card input-card" aria-labelledby="ibaratSectionTitle">
+      <div class="card-header-row">
+        <div>
+          <h2 id="ibaratSectionTitle" class="section-title">2. Teks Ibarat Kitab Kuning</h2>
+          <p class="section-desc">Masukkan kutipan teks Mantiq, Ushul Fiqh, atau Fiqh klasik berharakat maupun gundul, atau pindai langsung dari PDF/gambar.</p>
+        </div>
+
+        <div class="preset-group">
+          <span class="preset-label">Contoh Ibarat:</span>
+          <button type="button" class="btn btn-preset" data-preset="0">1. Air Dua Kulah &amp; Qiyas</button>
+          <button type="button" class="btn btn-preset" data-preset="1">2. Qadiyyah &amp; Qiyas Mantiqi</button>
+          <button type="button" class="btn btn-preset" data-preset="2">3. Syarat, Ghayah &amp; Mafhum</button>
+        </div>
+      </div>
+
+      <div class="scan-box">
+        <div class="scan-head">
+          <strong>Pindai dari PDF / Gambar</strong>
+          <span class="meta-text">Hasil pindai masuk ke kotak teks di bawah agar bisa Anda periksa dan perbaiki sebelum dianalisis.</span>
+        </div>
+        <div id="scanDrop" class="scan-drop" tabindex="0" role="button" aria-label="Pilih berkas PDF atau gambar">
+          Tarik berkas ke sini, klik untuk memilih, atau tempel tangkapan layar (Ctrl+V). PDF/gambar, total maks. ±18 MB.
+        </div>
+        <input type="file" id="scanFileInput" accept="application/pdf,image/*" multiple hidden />
+        <ul id="scanList" class="scan-list"></ul>
+        <div class="scan-row">
+          <label class="scan-field">Model pindai
+            <select id="scanModelSelect" class="model-select"></select>
+          </label>
+          <label class="scan-field">Halaman PDF (opsional)
+            <input id="scanPages" class="form-input" type="text" placeholder="mis. 12-14" />
+          </label>
+          <label class="scan-check"><input type="checkbox" id="scanReplace" /> Ganti isi kotak teks</label>
+          <button id="scanRunBtn" type="button" class="btn btn-secondary" disabled>Pindai &amp; Ekstrak Teks</button>
+        </div>
+        <p id="scanStatus" class="meta-text" role="status"></p>
+      </div>
+
+      <div class="textarea-wrapper">
+        <textarea
+          id="ibaratInput"
+          class="arabic-textarea"
+          dir="rtl"
+          lang="ar"
+          rows="5"
+          placeholder="أدخل نص العبارة التراثية هنا للتحليل المنطقي والأصولي والنحوي..."
+        ></textarea>
+        <div class="textarea-footer">
+          <span id="charCount" class="meta-text">0 karakter • 0 kata</span>
+          <button id="clearIbaratBtn" type="button" class="btn-link">Bersihkan Teks</button>
+        </div>
+      </div>
+
+      <!-- Action Bar & Overall Pipeline Progress -->
+      <div class="action-bar">
+        <button id="runPipelineBtn" type="button" class="btn btn-primary btn-lg">
+          <span class="btn-icon">▶</span>
+          <span id="runBtnText">Jalankan Analisis Multi-Agent</span>
+        </button>
+
+        <div class="progress-wrapper">
+          <div class="progress-meta">
+            <span id="pipelineStageText" class="progress-label">Siap menjalankan analisis 4 tahap (7 Agen)</span>
+            <span id="pipelinePercentText" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="pipelineProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Panel Konfigurasi 6 Agen -->
+    <section class="agents-section" aria-labelledby="agentsConfigTitle">
+      <div class="section-header-bar">
+        <div>
+          <h2 id="agentsConfigTitle" class="section-title">3. Konfigurasi Model &amp; Status Pipeline (7 Agen)</h2>
+          <p class="section-desc">
+            Alur Eksekusi: <strong>Tahap 1</strong> (Agent 1) → <strong>Tahap 2 Paralel</strong> (Agent 2, 4, 5, 6) → <strong>Tahap 3</strong> (Agent 3) → <strong>Tahap 4</strong> (Agent 7: verifikasi kaidah).
+          </p>
+        </div>
+      </div>
+
+      <details class="rules-box">
+        <summary>Dasar kaidah yang dipakai setiap agen (untuk pertanggungjawaban hasil)</summary>
+        <ul>
+          <li><strong>Mantiq:</strong> <em>Adab al-Bahts wa al-Munazharah</em> (asy-Syinqithi) dan <em>Logika (Ilmu Mantiq)</em> (Basiq Djalil): 6 jenis qadiyyah, 8 wahdat tanaqud, 'aks mustawi (kaidah kaif &amp; istighra'), syarat syakl qiyas, qiyas istitsna'i, syarat ta'rif dan taqsim.</li>
+          <li><strong>Nahwu:</strong> Alfiyah Ibn Malik beserta syarah (Ibn 'Aqil, al-Ashmuni) dan <em>Mughni al-Labib</em> (jumlah yang punya/tidak punya mahall, ta'alluq jar-majrur).</li>
+          <li>Setiap agen wajib menyebut rujukan kaidah, memberi tanda <code>[يحتاج تحقق]</code> bila ragu, dan Agent 7 mengaudit semuanya. Hasil tetap perlu ditinjau ahli.</li>
+        </ul>
+      </details>
+
+      <div id="agentConfigGrid" class="agent-config-grid">
+        <!-- Kartu konfigurasi 6 agen dirender dinamis oleh app.js -->
+      </div>
+    </section>
+
+    <!-- Section 4: Panel Hasil Analisis -->
+    <section id="resultsSection" class="results-section" aria-labelledby="resultsTitle">
+      <div class="results-header-card">
+        <div class="results-top-row">
+          <div>
+            <h2 id="resultsTitle" class="section-title">4. Hasil Analisis Ilmu Mantiq, Ushul Fiqh &amp; I'rab Nahwu</h2>
+            <p class="section-desc">Seluruh keluaran disajikan dalam bahasa Arab Fusha Turats (RTL).</p>
+          </div>
+
+          <div class="export-actions">
+            <button id="downloadMdBtn" type="button" class="btn btn-secondary" disabled>
+              ⬇ Unduh Semua Hasil (.md)
+            </button>
+            <button id="downloadTxtBtn" type="button" class="btn btn-secondary" disabled>
+              ⬇ Unduh Semua Hasil (.txt)
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Filter Navigation -->
+        <div class="tabs-bar" role="tablist" aria-label="Filter Tampilan Agen">
+          <button type="button" class="tab-btn active" data-tab="all" role="tab" aria-selected="true">
+            Tampilkan Semua (7)
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent1" role="tab" aria-selected="false">
+            Agent 1: Tasawwurat
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent2" role="tab" aria-selected="false">
+            Agent 2: Qadiyyah
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent3" role="tab" aria-selected="false">
+            Agent 3: Tanaqud &amp; 'Aks
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent4" role="tab" aria-selected="false">
+            Agent 4: Qiyas
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent5" role="tab" aria-selected="false">
+            Agent 5: Mantuq &amp; Mafhum
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent6" role="tab" aria-selected="false">
+            Agent 6: I'rab Nahwu
+          </button>
+          <button type="button" class="tab-btn" data-tab="agent7" role="tab" aria-selected="false">
+            Agent 7: Verifikasi Kaidah
+          </button>
+        </div>
+      </div>
+
+      <div id="resultsContainer" class="results-container">
+        <!-- Kartu hasil masing-masing agen dirender oleh app.js -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Mantiq, Ushul Fiqh &amp; Nahwu Multi-Agent Analyzer • Powered by Google Gemini REST API</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
